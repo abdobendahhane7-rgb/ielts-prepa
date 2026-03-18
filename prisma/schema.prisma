@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  fullName            String
+  email               String               @unique
+  password            String
+  createdAt           DateTime             @default(now())
+  authorizedDeviceId  String?
+  deviceLockedAt      DateTime?
+  sessions            Session[]
+  subscription        Subscription?
+  premiumRequests     PremiumRequest[]
+  writingSubmissions  WritingSubmission[]
+  readingSubmissions  ReadingSubmission[]
+  listeningSubmissions ListeningSubmission[]
+  speakingSubmissions SpeakingSubmission[]
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  plan      String   @default("FREE")
+  status    String   @default("INACTIVE")
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PremiumRequest {
+  id               String   @id @default(cuid())
+  userId           String
+  paymentMethod    String
+  paymentReference String
+  receiptUrl       String?
+  note             String?
+  status           String   @default("PENDING")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WritingSubmission {
+  id                String   @id @default(cuid())
+  userId            String
+  taskType          String
+  prompt            String
+  response          String
+  wordCount         Int
+  submittedAt       DateTime @default(now())
+  createdAt         DateTime @default(now())
+  aiBandScore       Float?
+  aiFeedback        String?
+  aiCorrectedSample String?
+  aiStatus          String   @default("PENDING")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ReadingSubmission {
+  id             String   @id @default(cuid())
+  userId         String
+  passageTitle   String
+  score          Int
+  totalQuestions Int
+  answersJson    String
+  submittedAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ListeningSubmission {
+  id             String   @id @default(cuid())
+  userId         String
+  testTitle      String
+  score          Int
+  totalQuestions Int
+  answersJson    String
+  submittedAt    DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SpeakingSubmission {
+  id              String   @id @default(cuid())
+  userId          String
+  partType        String
+  prompt          String
+  audioUrl        String?
+  durationSeconds Int
+  submittedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  aiTranscript    String?
+  aiBandScore     Float?
+  aiFeedback      String?
+  aiStatus        String   @default("PENDING")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
